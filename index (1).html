@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAAL — La norme d'affichage pour le transport public</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0A1628;
+      --blue:    #1444A3;
+      --sky:     #2563EB;
+      --ice:     #EBF1FF;
+      --white:   #FFFFFF;
+      --muted:   #6B7A99;
+      --line:    #D0D9EE;
+      --accent:  #3B82F6;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--navy);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6vw;
+      height: 68px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--blue); }
+    .nav-cta {
+      background: var(--blue);
+      color: var(--white) !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+    }
+    .nav-cta:hover { background: var(--sky); color: var(--white) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 6vw 80px;
+      background: linear-gradient(135deg, var(--navy) 0%, #0F2050 60%, #162F6E 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(37,99,235,0.18) 0%, transparent 70%);
+    }
+    /* Grid décoratif */
+    .hero-grid {
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 46%;
+      opacity: 0.06;
+      background-image:
+        linear-gradient(var(--white) 1px, transparent 1px),
+        linear-gradient(90deg, var(--white) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .hero-content { position: relative; max-width: 680px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 28px; height: 2px; background: var(--accent);
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.65);
+      max-width: 520px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+      padding: 0.85rem 2rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: #2563EB; transform: translateY(-1px); }
+    .btn-ghost {
+      border: 1px solid rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.8);
+      padding: 0.85rem 2rem;
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: border-color .2s, color .2s;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: white; color: white; }
+
+    /* Panneau affichage illustratif */
+    .hero-visual {
+      position: absolute; right: 6vw; top: 50%;
+      transform: translateY(-50%);
+      width: clamp(260px, 34vw, 440px);
+    }
+    .display-panel {
+      background: #101829;
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(59,130,246,0.1);
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .panel-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:0.9rem; color:var(--accent); }
+    .panel-badge {
+      font-size:0.65rem; font-weight:600; letter-spacing:0.1em;
+      background:rgba(59,130,246,0.15); color:var(--accent);
+      padding:0.2rem 0.5rem; border-radius:4px; text-transform:uppercase;
+    }
+    .panel-line {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0.75rem; border-radius: 6px;
+      margin-bottom: 0.4rem; background: rgba(255,255,255,0.04);
+    }
+    .panel-line-num {
+      font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem;
+      min-width:36px; text-align:center; padding:0.2rem 0.4rem;
+      border-radius:5px;
+    }
+    .line-m { background:#003082; color:white; }
+    .line-b { background:#008261; color:white; }
+    .line-t { background:#c40000; color:white; }
+    .panel-dest { color:rgba(255,255,255,0.85); font-size:0.85rem; font-weight:500; flex:1; }
+    .panel-time { color:var(--accent); font-size:0.85rem; font-weight:600; min-width:32px; text-align:right; }
+    .panel-unit { color:var(--muted); font-size:0.7rem; }
+    .panel-footer {
+      margin-top:1rem; padding-top:0.75rem;
+      border-top:1px solid rgba(255,255,255,0.06);
+      display:flex; align-items:center; gap:0.5rem;
+    }
+    .panel-dot { width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .panel-status { font-size:0.7rem; color:var(--muted); }
+
+    /* ── STATS ── */
+    .stats {
+      background: var(--ice);
+      padding: 3rem 6vw;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2rem;
+    }
+    .stat { text-align: center; }
+    .stat-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem; font-weight: 800;
+      color: var(--blue); line-height: 1;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+
+    /* ── SECTIONS communes ── */
+    section { padding: 6rem 6vw; }
+    .section-eyebrow {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      margin-bottom: 1rem;
+    }
+    .section-desc {
+      font-size: 1rem; color: var(--muted);
+      max-width: 520px; margin-bottom: 3rem;
+    }
+
+    /* ── PROBLÈME / SOLUTION ── */
+    .problem { background: var(--white); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    .problem-card {
+      background: #FFF7F7;
+      border: 1px solid #FFD7D7;
+      border-radius: 10px; padding: 1.5rem;
+    }
+    .solution-card {
+      background: var(--ice);
+      border: 1px solid var(--line);
+      border-radius: 10px; padding: 1.5rem;
+    }
+    .card-tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.25rem 0.6rem; border-radius: 4px; margin-bottom: 1rem;
+    }
+    .tag-red { background:#FFD7D7; color:#B91C1C; }
+    .tag-blue { background:#DBEAFE; color:var(--blue); }
+    .card-list { list-style: none; }
+    .card-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 0.9rem;
+      display: flex; gap: 0.6rem; align-items: flex-start;
+    }
+    .card-list li:last-child { border-bottom: none; }
+    .icon-red { color:#EF4444; flex-shrink:0; margin-top:2px; }
+    .icon-blue { color:var(--accent); flex-shrink:0; margin-top:2px; }
+
+    /* ── OFFRE ── */
+    .offer { background: var(--ice); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.75rem;
+      transition: box-shadow .2s, border-color .2s;
+    }
+    .feature-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 28px rgba(20,68,163,0.1);
+    }
+    .feature-icon {
+      width: 44px; height: 44px; background: var(--ice);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem; font-size: 1.3rem;
+    }
+    .feature-title {
+      font-weight: 600; font-size: 0.95rem;
+      margin-bottom: 0.5rem; color: var(--navy);
+    }
+    .feature-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── PROCESSUS ── */
+    .process { background: var(--white); }
+    .steps { display: flex; flex-direction: column; gap: 0; max-width: 640px; }
+    .step {
+      display: flex; gap: 1.5rem;
+      padding-bottom: 2.5rem;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute; left: 19px; top: 44px; bottom: 0;
+      width: 2px; background: var(--line);
+    }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--blue); color: white;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 0.9rem; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative; z-index: 1;
+    }
+    .step-content {}
+    .step-title { font-weight: 600; margin-bottom: 0.3rem; font-size: 0.95rem; }
+    .step-desc { font-size: 0.875rem; color: var(--muted); }
+
+    /* ── CONTACT ── */
+    .contact {
+      background: linear-gradient(135deg, var(--navy) 0%, #162F6E 100%);
+      color: white; text-align: center;
+    }
+    .contact .section-title { color: white; }
+    .contact .section-desc { color: rgba(255,255,255,0.6); margin: 0 auto 2.5rem; }
+    .contact-box {
+      display: inline-flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    }
+    .contact-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 0.75rem 1.5rem;
+      font-size: 0.9rem; color: rgba(255,255,255,0.85);
+      text-decoration: none; transition: background .2s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .contact-item:hover { background: rgba(255,255,255,0.14); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 2rem 6vw;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-logo { font-family:'Syne',sans-serif; font-weight:800; color:var(--accent); font-size:1.1rem; }
+    .footer-copy { font-size:0.78rem; color:rgba(255,255,255,0.3); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-visual { display: none; }
+      .two-col { grid-template-columns: 1fr; gap: 2rem; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      section { padding: 4rem 5vw; }
+      .stats { padding: 2rem 5vw; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .panel-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">VAAL</span>
+  <ul class="nav-links">
+    <li><a href="#offre">Notre offre</a></li>
+    <li><a href="#processus">Déploiement</a></li>
+    <li><a href="#contact" class="nav-cta">Nous contacter</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Standard · Transport public · B2B</p>
+    <h1>L'affichage voyageur <em>enfin</em> normalisé.</h1>
+    <p>VAAL définit la norme d'affichage pour les réseaux de transport public — une référence commune pour simplifier l'intégration, améliorer l'expérience passager et réduire les coûts opérationnels.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Demander une présentation</a>
+      <a href="#offre" class="btn-ghost">Découvrir la norme</a>
+    </div>
+  </div>
+
+  <!-- Panneau illustratif -->
+  <div class="hero-visual">
+    <div class="display-panel">
+      <div class="panel-header">
+        <span class="panel-logo">VAAL</span>
+        <span class="panel-badge">Norme v1.0</span>
+      </div>
+      <div class="panel-line">
+        <span class="panel-line-num line-m">M4</span>
+        <span class="panel-dest">Montrouge — Gare du Nord</span>
+        <span class="panel-time">2<span class="panel-unit"> min</span></span>
+      </div>
+      <div class="panel-line">
+        <span class="panel-line-num line-b">B</span>
+        <span class="panel-dest">Aéroport CDG 2</span>
+        <span class="panel-time">7<span class="panel-unit"> min</span></span>
+      </div>
+      <div class="panel-line">
+        <span class="panel-line-num line-t">T3</span>
+        <span class="panel-dest">Pont du Garigliano</span>
+        <span class="panel-time">12<span class="panel-unit"> min</span></span>
+      </div>
+      <div class="panel-footer">
+        <div class="panel-dot"></div>
+        <span class="panel-status">Données en temps réel · Conforme VAAL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-number">+40</div>
+    <div class="stat-label">Réseaux compatibles estimés</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">1</div>
+    <div class="stat-label">Norme unifiée pour tous les affichages</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">−30%</div>
+    <div class="stat-label">Réduction des coûts d'intégration</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">3</div>
+    <div class="stat-label">Modules (statique, dynamique, embarqué)</div>
+  </div>
+</div>
+
+<!-- PROBLÈME / SOLUTION -->
+<section class="problem" id="probleme">
+  <p class="section-eyebrow">Le constat</p>
+  <h2 class="section-title">Un secteur fragmenté,<br>des passagers perdus.</h2>
+  <p class="section-desc">Chaque réseau impose ses propres règles d'affichage. Le résultat : des intégrations coûteuses, des interfaces incohérentes et une expérience voyageur dégradée.</p>
+  <div class="two-col">
+    <div class="problem-card">
+      <span class="card-tag tag-red">Situation actuelle</span>
+      <ul class="card-list">
+        <li><span class="icon-red">✕</span> Formats d'affichage incompatibles entre opérateurs</li>
+        <li><span class="icon-red">✕</span> Intégrations répétées et coûteuses pour chaque client</li>
+        <li><span class="icon-red">✕</span> Absence de standard reconnu au niveau national</li>
+        <li><span class="icon-red">✕</span> Maintenance complexe des systèmes disparates</li>
+      </ul>
+    </div>
+    <div class="solution-card">
+      <span class="card-tag tag-blue">Avec VAAL</span>
+      <ul class="card-list">
+        <li><span class="icon-blue">✓</span> Un format unique, lisible par tous les équipements</li>
+        <li><span class="icon-blue">✓</span> Intégration simple et rapide via une licence unique</li>
+        <li><span class="icon-blue">✓</span> Norme documentée, évolutive et interopérable</li>
+        <li><span class="icon-blue">✓</span> Support technique dédié aux opérateurs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- OFFRE -->
+<section class="offer" id="offre">
+  <p class="section-eyebrow">Notre offre</p>
+  <h2 class="section-title">La norme VAAL en trois modules.</h2>
+  <p class="section-desc">Une architecture pensée pour s'adapter à tous les contextes d'affichage du transport public.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🖥️</div>
+      <div class="feature-title">Affichage statique</div>
+      <div class="feature-desc">Spécifications visuelles et typographiques pour les panneaux fixes en gare, arrêt ou hall d'accueil.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⏱️</div>
+      <div class="feature-title">Affichage dynamique</div>
+      <div class="feature-desc">Protocoles de données pour les écrans temps réel : prochains passages, alertes, correspondances.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🚌</div>
+      <div class="feature-title">Embarqué à bord</div>
+      <div class="feature-desc">Norme adaptée aux afficheurs intérieurs des véhicules : bus, tramway, métro, train.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <div class="feature-title">Licence & documentation</div>
+      <div class="feature-desc">Accès complet aux spécifications techniques, guides d'intégration et mises à jour normatives.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <div class="feature-title">Accompagnement</div>
+      <div class="feature-desc">Support dédié pour la mise en conformité de vos équipements existants avec la norme VAAL.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔄</div>
+      <div class="feature-title">Interopérabilité</div>
+      <div class="feature-desc">Compatibilité garantie avec les référentiels ouverts (NeTEx, SIRI, GTFS) utilisés en Europe.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSUS -->
+<section class="process" id="processus">
+  <p class="section-eyebrow">Déploiement</p>
+  <h2 class="section-title">Mise en conformité<br>en quatre étapes.</h2>
+  <p class="section-desc">Un processus structuré pour intégrer la norme VAAL à votre réseau, sans interruption de service.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Audit de l'existant</div>
+        <div class="step-desc">Analyse de vos équipements, flux de données et systèmes d'affichage actuels pour identifier les écarts avec la norme.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Plan de mise en conformité</div>
+        <div class="step-desc">Remise d'un rapport détaillé et d'une feuille de route priorisée selon vos contraintes opérationnelles et budgétaires.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Intégration & certification</div>
+        <div class="step-desc">Accompagnement technique jusqu'à la conformité totale et délivrance de la certification VAAL pour vos équipements.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Suivi & mises à jour</div>
+        <div class="step-desc">Accès continu aux évolutions de la norme et support prioritaire inclus dans la licence annuelle.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <p class="section-eyebrow" style="color:var(--accent)">Contact</p>
+  <h2 class="section-title">Parlons de votre réseau.</h2>
+  <p class="section-desc">Vous êtes opérateur, autorité organisatrice ou fabricant d'équipements ? Contactez-nous pour une présentation de la norme VAAL.</p>
+  <div class="contact-box">
+    <a href="mailto:contact@vaal.fr" class="contact-item">
+      ✉ contact@vaal.fr
+    </a>
+    <a href="#" class="contact-item">
+      📅 Planifier un rendez-vous
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">VAAL</span>
+  <span class="footer-copy">© 2025 VAAL. Tous droits réservés.</span>
+</footer>
+
+</body>
+</html>
